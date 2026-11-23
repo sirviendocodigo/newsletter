@@ -51,6 +51,8 @@ h1{font-family:Comfortaa,Arial,sans-serif;font-weight:700;font-size:clamp(26px,5
 <script>
 // Guarda la reacción en la pestaña «Historieta» de la hoja (una por persona y mes en este navegador)
 const API_URL = "https://script.google.com/macros/s/AKfycbzMOEyIgnWCsfQTLf-irEmlIoDBWO5F4Uu1PUcv5_mKJJryc-jCHbUQDsDV4AqOuDUM/exec";
+function scQuien(){try{var u=new URLSearchParams(location.search).get("quien");if(u&&/^[A-Za-z0-9_-]{4,64}$/.test(u)){localStorage.setItem("sc-quien",u);return u}var q=localStorage.getItem("sc-quien");if(!q){q="n"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("sc-quien",q)}return q}catch(e){return ""}}
+const QUIEN=scQuien();
 const q = new URLSearchParams(location.search);
 const r = (q.get("r") || "nolopillo").toLowerCase() === "gracia" ? "gracia" : "nolopillo";
 const mes = q.get("mes") || "2026-11";
@@ -59,7 +61,7 @@ document.getElementById("nolopillo").hidden = r === "gracia";
 try {
   const clave = "sc-chiste-" + mes;
   if (localStorage.getItem(clave) !== r && API_URL) {
-    fetch(API_URL + "?accion=reaccion&reaccion=" + r + "&mes=" + encodeURIComponent(mes)).catch(() => {});
+    fetch(API_URL + "?accion=reaccion&reaccion=" + r + "&mes=" + encodeURIComponent(mes) + "&quien=" + encodeURIComponent(QUIEN)).catch(() => {});
     localStorage.setItem(clave, r);
   }
 } catch (e) {}

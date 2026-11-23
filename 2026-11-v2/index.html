@@ -321,6 +321,8 @@ async function cargar(){let r=[];try{r=API_URL?await (await fetch(API_URL+"?acci
  if(top)lider=top; previos=r.map(clave);}
 if(API_URL){document.getElementById("directo").hidden=false;setInterval(()=>{if(!document.hidden)cargar();},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)cargar();});}
 // Guardar en el ranking una sola vez: el botón se bloquea al primer clic y no se puede repetir aunque la hoja tarde en responder
+function scQuien(){try{var u=new URLSearchParams(location.search).get("quien");if(u&&/^[A-Za-z0-9_-]{4,64}$/.test(u)){localStorage.setItem("sc-quien",u);return u}var q=localStorage.getItem("sc-quien");if(!q){q="n"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("sc-quien",q)}return q}catch(e){return ""}}
+const QUIEN=scQuien();
 let guardando=false, guardado=false;
 document.getElementById("guardar").onclick=async()=>{
  if(guardando||guardado) return;
@@ -328,9 +330,10 @@ document.getElementById("guardar").onclick=async()=>{
  const btn=document.getElementById("guardar"), inp=document.getElementById("nombre");
  btn.disabled=true; inp.disabled=true; btn.textContent="Guardando tu tiempo…"; btn.style.opacity=".6"; btn.style.cursor="wait";
  const nombre=inp.value.trim()||"Anónimo";const e={nombre,segundos:segs};
- try{if(API_URL)await fetch(API_URL+"?accion=guardar&mes="+MES+"&nombre="+encodeURIComponent(nombre)+"&segundos="+segs);else{const r=local();r.push(e);localStorage.setItem("sc-rank-"+MES,JSON.stringify(r));}}catch(err){}
+ let msg="<b>¡Dentro! Mira el ranking</b>";
+ try{if(API_URL){const d=await fetch(API_URL+"?accion=guardar&mes="+MES+"&nombre="+encodeURIComponent(nombre)+"&segundos="+segs+"&quien="+encodeURIComponent(QUIEN)).then(r=>r.json());if(d&&d.mejorado===false)msg="<b>Tu mejor tiempo sigue siendo "+d.mejor+" s.</b> En el ranking cuenta solo el mejor.";else if(d&&d.mejorado)msg="<b>¡Has mejorado tu tiempo!</b> Antes tenías "+d.antes+" s.";}else{const r=local();r.push(e);localStorage.setItem("sc-rank-"+MES,JSON.stringify(r));}}catch(err){}
  guardado=true; guardando=false;
- document.getElementById("fin").innerHTML="<b>¡Dentro! Mira el ranking</b>";cargar();};
+ document.getElementById("fin").innerHTML=msg;cargar();};
 cargar();
 </script>
 <script>

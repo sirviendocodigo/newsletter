@@ -60,8 +60,9 @@ if(voto){
   document.getElementById("titulo").textContent=TXT[voto][0];document.getElementById("sub").textContent=TXT[voto][1];
   // Un voto por persona y mes en este navegador: si recarga, no se cuenta dos veces
   const clave="sc-voto-"+mes, previo=(()=>{try{return JSON.parse(localStorage.getItem(clave)||"null")}catch(e){return null}})();
-  if(previo && previo.voto===voto){ id=previo.id; }
-  else if(API_URL){ fetch(API_URL+"?accion=voto&voto="+voto+"&mes="+mes+"&quien="+encodeURIComponent(QUIEN)+(previo&&previo.id?"&id="+previo.id:"")).then(r=>r.json()).then(d=>{ if(d.ok){id=d.id;try{localStorage.setItem(clave,JSON.stringify({voto,id}))}catch(e){}} }).catch(()=>{}); }
+  // Siempre se avisa a la hoja: si esta persona ya había votado, se cambia su fila en vez de sumar otra
+  if(previo) id=previo.id;
+  if(API_URL){ fetch(API_URL+"?accion=voto&voto="+voto+"&mes="+mes+"&quien="+encodeURIComponent(QUIEN)+(previo&&previo.id?"&id="+previo.id:"")).then(r=>r.json()).then(d=>{ if(d.ok){id=d.id;try{localStorage.setItem(clave,JSON.stringify({voto,id}))}catch(e){}} }).catch(()=>{}); }
 } else {
   document.getElementById("cara").style.display="none";document.getElementById("cambiar-txt").textContent="Elige tu cara:";
   document.getElementById("titulo").textContent="¿Qué te ha parecido?";document.getElementById("sub").textContent="Elige una cara y, si te apetece, cuéntanos algo más.";

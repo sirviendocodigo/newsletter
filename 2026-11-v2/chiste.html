@@ -20,6 +20,9 @@ h1{font-family:Comfortaa,Arial,sans-serif;font-weight:700;font-size:clamp(26px,5
 .btn{display:inline-block;background:#2F455C;color:#fff;text-decoration:none;font-family:Comfortaa,Arial,sans-serif;font-weight:700;font-size:15px;border:3px solid #2F455C;border-radius:999px;padding:12px 24px}
 .btn:hover{background:#44C1F0;color:#2F455C}
 [hidden]{display:none!important}
+
+a:focus-visible{outline:3px solid #2F455C;outline-offset:3px;box-shadow:0 0 0 6px #fff;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style></head>
 <body>
 <main class="card">
@@ -55,15 +58,19 @@ function scQuien(){try{var u=new URLSearchParams(location.search).get("quien");i
 const QUIEN=scQuien();
 const q = new URLSearchParams(location.search);
 const r = (q.get("r") || "nolopillo").toLowerCase() === "gracia" ? "gracia" : "nolopillo";
-const mes = q.get("mes") || "2026-11";
+const mes = /^\d{4}-\d{2}$/.test(q.get("mes")||"") ? q.get("mes") : "2026-11";
 document.getElementById("gracia").hidden = r !== "gracia";
 document.getElementById("nolopillo").hidden = r === "gracia";
-try {
-  const clave = "sc-chiste-" + mes;
-  if (localStorage.getItem(clave) !== r && API_URL) {
-    fetch(API_URL + "?accion=reaccion&reaccion=" + r + "&mes=" + encodeURIComponent(mes) + "&quien=" + encodeURIComponent(QUIEN)).catch(() => {});
-    localStorage.setItem(clave, r);
-  }
-} catch (e) {}
+// Se guarda en el navegador solo cuando la hoja confirma; si falla, se volverá a intentar la próxima vez
+const clave = "sc-chiste-" + mes;
+let previa = null; try { previa = localStorage.getItem(clave); } catch (e) {}
+if (previa !== r && API_URL) {
+  fetch(API_URL + "?accion=reaccion&reaccion=" + r + "&mes=" + encodeURIComponent(mes) + "&quien=" + encodeURIComponent(QUIEN))
+    .then(x => x.json()).then(d => { if (d && d.ok) { try { localStorage.setItem(clave, r); } catch (e) {} } }).catch(() => {});
+}
+// Menos movimiento: si el sistema lo pide, Codiguito aparece quieto
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll('img[src$=".gif"]').forEach(g => { g.src = g.getAttribute("src").replace(/\.gif$/, "-quieto.png"); });
+}
 </script>
 </body></html>

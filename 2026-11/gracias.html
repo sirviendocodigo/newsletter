@@ -22,7 +22,7 @@ button{margin-top:14px;padding:13px 26px;border:0;border-radius:999px;background
 button:disabled{opacity:.5;cursor:default;}
 .volver{display:inline-block;margin-top:22px;color:#2F455C;font-weight:600;font-size:14px;}
 .ok{display:none;padding:18px;background:#EAF6F3;border-radius:16px;color:#227966;font-weight:600;}
-.cambiar{font-size:13px;color:#7a8a99;margin-top:14px;}
+.cambiar{font-size:13px;color:#5B7083;margin-top:14px;}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #2F455C;outline-offset:3px;box-shadow:0 0 0 6px #fff;}
 .estado{font-size:14px;color:#2F455C;margin:0 0 12px;} .estado:empty{display:none;} .estado.error{background:#FFF6E5;border:2px solid #2F455C;border-radius:12px;padding:10px 14px;}
@@ -60,7 +60,7 @@ const ICONOS = {"top": "../img/il-voto-top-r.png", "bien": "../img/il-voto-ok-r.
 const IMGS = {top:"il-voto-top",bien:"il-voto-ok",mejorable:"il-voto-meh"};
 function scQuien(){try{var u=new URLSearchParams(location.search).get("quien");if(u&&/^[A-Za-z0-9_-]{4,64}$/.test(u)){localStorage.setItem("sc-quien",u);return u}var q=localStorage.getItem("sc-quien");if(!q){q="n"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("sc-quien",q)}return q}catch(e){return ""}}
 const QUIEN=scQuien();
-let voto = (q.get("voto")||"").toLowerCase(); if(!TXT[voto]) voto="";
+let voto = (q.get("voto")||"").toLowerCase(); if(!Object.prototype.hasOwnProperty.call(TXT,voto)) voto="";
 const mes = /^\d{4}-\d{2}$/.test(q.get("mes")||"") ? q.get("mes") : MES_DEF;
 let id = null;
 const est = document.getElementById("estado");
